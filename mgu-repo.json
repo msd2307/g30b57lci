@@ -1,0 +1,44 @@
+﻿{
+  "schema": 1,
+  "components": [
+    {
+      "id": "m_strobe",
+      "kind": "app",
+      "path": "apps/m_strobe",
+      "icon": "icon.png",
+      "mguHmi": ["ID7"],
+      "build": {
+        "python": "kit/tools/build.py",
+        "args": ["{id}"],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz"
+      }
+    },
+    {
+      "id": "m_diesel",
+      "kind": "app",
+      "path": "apps/m_diesel",
+      "icon": "icon.png",
+      "mguHmi": ["ID7"],
+      "build": {
+        "python": "kit/tools/build.py",
+        "args": ["{id}"],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz"
+      }
+    },
+    {
+      "id": "m_ambient",
+      "kind": "app",
+      "path": "apps/m_ambient",
+      "icon": "icon.png",
+      "mguHmi": ["ID7"],
+      "build": {
+        "python": "kit/tools/build.py",
+        "args": ["{id}"],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz"
+      }
+    }
+  ]
+}

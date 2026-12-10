@@ -1,0 +1,42 @@
+﻿{
+  "id": "m_strobe",
+  "title": "M Light Control • Adaptive LED",
+  "description": "Стробоскоп фар BMW G30 LCI Adaptive LED (FLM2 0x43/0x44, BDC 0x40).",
+  "version": "1.0.0",
+  "vendor": "msd2307",
+  "loggingId": "MSTB",
+  "iconGlyph": "strobe",
+  "signals": {
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": ["sendTasuRequest"],
+      "_broadcasts": ["sendTasuResponse"]
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "menu",
+      "title": "M Light Control",
+      "settings": true,
+      "items": [
+        ["button", "BTN_TOGGLE", "апустить строб"],
+        ["text", "STATUS", "отов к работе"]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "light",
+      "label": "Секции фар",
+      "type": "choice",
+      "default": "high",
+      "options": [
+        ["high", "альний свет (FLM ch8)"],
+        ["drl", "еснички Х (FLM ch6)"],
+        ["ch7", "Сегменты матрицы (FLM ch7)"],
+        ["fog", "ротивотуманки (BDC)"]
+      ]
+    }
+  ]
+}

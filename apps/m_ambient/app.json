@@ -1,0 +1,44 @@
+﻿{
+  "id": "m_ambient",
+  "title": "M Ambient Light • Studio",
+  "description": "Управление контурной подсветкой салона BMW G30 LCI через BDC_BODY3 (0x40).",
+  "version": "1.0.0",
+  "vendor": "msd2307",
+  "loggingId": "MAMB",
+  "iconGlyph": "car_vitals",
+  "signals": {
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": ["sendTasuRequest"],
+      "_broadcasts": ["sendTasuResponse"]
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "menu",
+      "title": "M Ambient Light",
+      "settings": true,
+      "items": [
+        ["button", "BTN_APPLY", "Применить M-подсветку"],
+        ["button", "BTN_RESET", "Вернуть штатный цвет"],
+        ["text", "STATUS", "Готов к управлению BDC (0x40)"]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "color",
+      "label": "Цвет подсветки",
+      "type": "choice",
+      "default": "yas_blue",
+      "options": [
+        ["yas_blue", "Yas Marina Blue"],
+        ["m_red", "M Track Red"],
+        ["m_purple", "Twilight Purple"],
+        ["sao_neon", "Sao Paulo Neon"],
+        ["alpine", "Alpine White"]
+      ]
+    }
+  ]
+}

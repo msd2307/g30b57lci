@@ -1,0 +1,46 @@
+﻿{
+  "id": "m_diesel",
+  "title": "M Diesel Telemetry & DTC",
+  "description": "Телеметрия B57 и ZF 8HP + вторая страница чтения и удаления ошибок DTC.",
+  "version": "1.1.0",
+  "vendor": "msd2307",
+  "loggingId": "MDSL",
+  "iconGlyph": "live_data",
+  "signals": {
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": ["sendTasuRequest"],
+      "_broadcasts": ["sendTasuResponse"]
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "menu",
+      "title": "1. Телеметрия B57",
+      "items": [
+        ["text", "ROW_OIL", "Масло двигателя: —"],
+        ["text", "ROW_ATF", "Масло АКПП ZF8HP: —"],
+        ["text", "ROW_COOLANT", "Охлаждающая жидкость: —"],
+        ["text", "ROW_BOOST", "Давление наддува: —"],
+        ["text", "ROW_VOLT", "Напряжение бортсети: —"],
+        ["button", "BTN_GOTO_DTC", "2. Перейти к ошибкам DTC →"]
+      ]
+    },
+    {
+      "name": "DTC_SCREEN",
+      "kind": "menu",
+      "title": "2. Ошибки DTC (G30 LCI)",
+      "items": [
+        ["text", "DTC_DDE", "DDE (Мотор B57): —"],
+        ["text", "DTC_EGS", "EGS (АКПП ZF8HP): —"],
+        ["text", "DTC_DSC", "DSC (Тормоза): —"],
+        ["text", "DTC_BDC", "BDC_BODY3: —"],
+        ["text", "DTC_KOMBI", "DKOMBI4: —"],
+        ["text", "DTC_ATM", "ATM2: —"],
+        ["button", "BTN_SCAN", "Обновить список ошибок"],
+        ["button", "BTN_CLEAR", "Удалить все ошибки (DTC)"]
+      ]
+    }
+  ]
+}
