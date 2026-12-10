@@ -11,7 +11,6 @@ SRC_ADDR = 0x00F4
 ECU_DDE = 0x0012
 ECU_EGS = 0x0018
 
-# Основные блоки G30 LCI для чтения и сброса ошибок (без оптики)
 DTC_ECUS = {
     "DDE": 0x0012,
     "EGS": 0x0018,
@@ -67,28 +66,32 @@ class DoIPManager:
         idx = resp.find(struct.pack("!BH", 0x62, did))
         return resp[idx + 3:] if idx != -1 else None
 
-    def scan_all_dtc(self):
-        found = []
-        for name, addr in DTC_ECUS.items():
-            resp = self.send_uds(addr, b"\x19\x02\x09")
-            if not resp:
-                continue
-            idx = resp.find(b"\x59\x02")
-            if idx == -1:
-                continue
-            dtc_bytes = resp[idx + 3:]
-            for i in range(0, len(dtc_bytes) - 3, 4):
-                code = f"{name}:{dtc_bytes[i]:02X}{dtc_bytes[i+1]:02X}{dtc_bytes[i+2]:02X}"
-                found.append(code)
-        return found
+    def read_ecu_dtc(self, addr):
+        resp = self.send_uds(addr, b"\x19\x02\x09")
+        if not resp:
+            return {"online": False, "codes": []}
+        idx = resp.find(b"\x59\x02")
+        if idx == -1:
+            return {"online": True, "codes": []}
+        dtc_bytes = resp[idx + 3:]
+        codes = []
+        for i in range(0, len(dtc_bytes) - 3, 4):
+            codes.append(f"{dtc_bytes[i]:02X}{dtc_bytes[i+1]:02X}{dtc_bytes[i+2]:02X}")
+        return {"online": True, "codes": codes}
+
+    def scan_map(self):
+        return {name: self.read_ecu_dtc(addr) for name, addr in DTC_ECUS.items()}
+
+    def clear_one_ecu(self, addr):
+        self.send_uds(addr, b"\x10\x03", wait_resp=True)
+        time.sleep(0.02)
+        self.send_uds(addr, b"\x14\xFF\xFF\xFF", wait_resp=True)
+        time.sleep(0.03)
+        self.send_uds(addr, b"\x10\x01", wait_resp=False)
 
     def clear_all_dtc(self):
         for addr in DTC_ECUS.values():
-            self.send_uds(addr, b"\x10\x03", wait_resp=True)
-            time.sleep(0.02)
-            self.send_uds(addr, b"\x14\xFF\xFF\xFF", wait_resp=True)
-            time.sleep(0.03)
-            self.send_uds(addr, b"\x10\x01", wait_resp=False)
+            self.clear_one_ecu(addr)
 
     def request_dpf_regen(self):
         r1 = self.send_uds(ECU_DDE, b"\x10\x03")
@@ -136,17 +139,29 @@ class Handler(BaseHTTPRequestHandler):
             self._reply(get_metrics())
 
     def do_POST(self):
+        length = int(self.headers.get("Content-Length", 0))
+        raw = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
+        body = json.loads(raw)
+
         if self.path == "/scan_dtc":
-            codes = mgr.scan_all_dtc()
-            msg = f"Проверка завершена • Найдено ошибок: {len(codes)}"
-            self._reply({"status": msg, "codes": codes})
+            ecu_map = mgr.scan_map()
+            total = sum(len(v["codes"]) for v in ecu_map.values())
+            self._reply({"status": f"Опрос завершён • Найдено ошибок: {total}", "ecu_map": ecu_map})
 
         elif self.path == "/clear_dtc":
             mgr.clear_all_dtc()
             time.sleep(0.2)
-            codes = mgr.scan_all_dtc()
-            msg = f"Очистка выполнена • Осталось ошибок: {len(codes)}"
-            self._reply({"status": msg, "codes": codes})
+            ecu_map = mgr.scan_map()
+            total = sum(len(v["codes"]) for v in ecu_map.values())
+            self._reply({"status": f"Очистка выполнена • Осталось ошибок: {total}", "ecu_map": ecu_map})
+
+        elif self.path == "/clear_one":
+            ecu_name = body.get("ecu", "")
+            if ecu_name in DTC_ECUS:
+                mgr.clear_one_ecu(DTC_ECUS[ecu_name])
+                time.sleep(0.15)
+                ecu_map = {ecu_name: mgr.read_ecu_dtc(DTC_ECUS[ecu_name])}
+                self._reply({"status": f"Блок {ecu_name}: ошибки удалены", "ecu_map": ecu_map})
 
         elif self.path == "/regen":
             ok = mgr.request_dpf_regen()

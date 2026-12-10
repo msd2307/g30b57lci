@@ -1,16 +1,54 @@
 const BRIDGE_URL = "http://127.0.0.1:8766";
-const btnScanDtc = document.getElementById("btnScanDtc");
-const btnRegen = document.getElementById("btnRegen");
-const btnClearDtc = document.getElementById("btnClearDtc");
-const dtcBadge = document.getElementById("dtcBadge");
 const statusText = document.getElementById("statusText");
 
-const focusables = [btnScanDtc, btnRegen, btnClearDtc];
+const tabs = Array.from(document.querySelectorAll(".tab-btn"));
+const pages = Array.from(document.querySelectorAll(".page"));
+const ecuCards = Array.from(document.querySelectorAll(".ecu-card"));
+
+let currentPage = "pageTelemetry";
 let focusIndex = 0;
 
-function updateFocus() {
-  focusables.forEach((el, idx) => el.classList.toggle("focused", idx === focusIndex));
+function getPageFocusables() {
+  if (currentPage === "pageTelemetry") {
+    return [
+      document.getElementById("tabTelemetry"),
+      document.getElementById("tabDtc"),
+      document.getElementById("btnToDtc"),
+      document.getElementById("btnRegen")
+    ];
+  }
+  return [
+    document.getElementById("tabTelemetry"),
+    document.getElementById("tabDtc"),
+    ...ecuCards,
+    document.getElementById("btnScanDtc"),
+    document.getElementById("btnClearDtc")
+  ];
 }
+
+function updateFocus() {
+  document.querySelectorAll(".focused").forEach(el => el.classList.remove("focused"));
+  const list = getPageFocusables();
+  if (list[focusIndex]) list[focusIndex].classList.add("focused");
+}
+
+function switchPage(pageId) {
+  currentPage = pageId;
+  tabs.forEach(t => t.classList.toggle("active", t.dataset.page === pageId));
+  pages.forEach(p => p.classList.toggle("active", p.id === pageId));
+  focusIndex = 0;
+  updateFocus();
+
+  if (pageId === "pageDtc") {
+    callPost("scan_dtc", "Сканирование ошибок по 7 блокам G30 LCI...");
+  }
+}
+
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => switchPage(tab.dataset.page));
+});
+
+document.getElementById("btnToDtc").addEventListener("click", () => switchPage("pageDtc"));
 
 function renderData(d) {
   document.getElementById("valOil").innerHTML = `${d.oil_temp}<span>°C</span>`;
@@ -34,68 +72,88 @@ function renderData(d) {
   document.getElementById("cardSoot").classList.toggle("warn", d.soot_mass > 35);
 }
 
-function updateDtcBadge(codes) {
-  if (!codes || codes.length === 0) {
-    dtcBadge.classList.remove("has-errors");
-    dtcBadge.textContent = "Ошибки DTC: чисто (0)";
-  } else {
-    dtcBadge.classList.add("has-errors");
-    dtcBadge.textContent = `Ошибки (${codes.length}): ${codes.slice(0, 4).join(", ")}`;
-  }
+function renderDtcMap(ecuMap) {
+  Object.entries(ecuMap).forEach(([ecuName, info]) => {
+    const card = document.getElementById(`ecu_${ecuName}`);
+    if (!card) return;
+    card.classList.remove("ok", "fault");
+    const st = card.querySelector(".ecu-status");
+    const cd = card.querySelector(".ecu-codes");
+
+    if (!info.online) {
+      st.textContent = "Нет ответа";
+      cd.textContent = "Коды: —";
+    } else if (info.codes.length === 0) {
+      card.classList.add("ok");
+      st.textContent = "Ошибок нет";
+      cd.textContent = "Память чиста";
+    } else {
+      card.classList.add("fault");
+      st.textContent = `Ошибок: ${info.codes.length}`;
+      cd.textContent = `Коды: ${info.codes.join(", ")}`;
+    }
+  });
 }
 
 async function fetchTelemetry() {
+  if (currentPage !== "pageTelemetry") return;
   try {
     const res = await fetch(`${BRIDGE_URL}/telemetry`);
     const data = await res.json();
     renderData(data);
   } catch (e) {
-    statusText.textContent = "Ожидание подключения к DoIP-мосту (telemetry_bridge.py)";
+    statusText.textContent = "Нет связи с DoIP-мостом (telemetry_bridge.py)";
   }
 }
 
-async function callPost(endpoint, waitLabel) {
+async function callPost(endpoint, waitLabel, payload = {}) {
   statusText.textContent = waitLabel;
   try {
-    const res = await fetch(`${BRIDGE_URL}/${endpoint}`, { method: "POST" });
+    const res = await fetch(`${BRIDGE_URL}/${endpoint}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
     const data = await res.json();
-    if (data.codes !== undefined) updateDtcBadge(data.codes);
+    if (data.ecu_map) renderDtcMap(data.ecu_map);
     statusText.textContent = data.status;
   } catch (e) {
     statusText.textContent = "Нет связи с DoIP-мостом";
   }
 }
 
-btnScanDtc.addEventListener("click", () => {
-  focusIndex = 0;
-  updateFocus();
-  callPost("scan_dtc", "Чтение ошибок по блокам DDE, EGS, BDC, DSC, DKOMBI...");
-});
-
-btnRegen.addEventListener("click", () => {
-  focusIndex = 1;
-  updateFocus();
+document.getElementById("btnRegen").addEventListener("click", () => {
   callPost("regen", "Отправка запроса принудительной регенерации DPF...");
 });
 
-btnClearDtc.addEventListener("click", () => {
-  focusIndex = 2;
-  updateFocus();
-  callPost("clear_dtc", "Удаление всех ошибок DTC (UDS 0x10 0x03 -> 0x14 FF FF FF)...");
+document.getElementById("btnScanDtc").addEventListener("click", () => {
+  callPost("scan_dtc", "Сканирование ошибок по 7 блокам...");
+});
+
+document.getElementById("btnClearDtc").addEventListener("click", () => {
+  callPost("clear_dtc", "Полная очистка ошибок по всем блокам (UDS 0x14 FF FF FF)...");
+});
+
+ecuCards.forEach(card => {
+  card.addEventListener("click", () => {
+    const ecu = card.dataset.ecu;
+    callPost("clear_one", `Удаление ошибок в блоке ${ecu}...`, { ecu });
+  });
 });
 
 document.addEventListener("keydown", (e) => {
+  const list = getPageFocusables();
   if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-    focusIndex = (focusIndex + 1) % focusables.length;
+    focusIndex = (focusIndex + 1) % list.length;
     updateFocus();
   } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-    focusIndex = (focusIndex - 1 + focusables.length) % focusables.length;
+    focusIndex = (focusIndex - 1 + list.length) % list.length;
     updateFocus();
   } else if (e.key === "Enter") {
-    focusables[focusIndex].click();
+    if (list[focusIndex]) list[focusIndex].click();
   }
 });
 
+updateFocus();
 setInterval(fetchTelemetry, 500);
 fetchTelemetry();
-callPost("scan_dtc", "Первичная проверка ошибок при запуске...");

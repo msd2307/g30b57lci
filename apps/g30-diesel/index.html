@@ -5,12 +5,50 @@
   <title>M Diesel Telemetry & DTC • B57</title>
   <link rel="stylesheet" href="../../m-theme.css" />
   <style>
+    .nav-tabs {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .tab-btn {
+      background: #121722;
+      border: 1px solid var(--panel-border);
+      border-bottom: 3px solid transparent;
+      color: var(--text-muted);
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: 6px 12px 0 0;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      color: #fff;
+      background: #182234;
+      border-color: var(--m-light-blue);
+      border-bottom: 3px solid var(--m-red);
+    }
+    .tab-btn.focused {
+      outline: 2px solid #fff;
+    }
+    .page {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+    .page.active {
+      display: flex;
+    }
     .telemetry-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 16px;
       flex: 1;
-      margin: 12px 0;
+      margin-bottom: 12px;
     }
     .gauge-card {
       background: linear-gradient(160deg, #131823 0%, #0c1017 100%);
@@ -64,12 +102,56 @@
       background: linear-gradient(90deg, var(--m-light-blue), var(--m-red));
       transition: width 0.3s ease;
     }
-    .dtc-status-box {
+
+    /* Вторая страница: сетка диагностики блоков */
+    .ecu-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      flex: 1;
+      margin-bottom: 12px;
+    }
+    .ecu-card {
+      background: linear-gradient(160deg, #131823 0%, #0c1017 100%);
+      border: 1px solid var(--panel-border);
+      border-left: 5px solid #2b364c;
+      border-radius: 4px 14px 4px 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .ecu-card.focused,
+    .ecu-card:hover {
+      border-color: var(--m-light-blue);
+      box-shadow: 0 0 16px rgba(0, 154, 218, 0.28);
+    }
+    .ecu-card.ok { border-left-color: #00d26a; }
+    .ecu-card.fault {
+      border-left-color: var(--m-red);
+      background: linear-gradient(160deg, #291015 0%, #13090c 100%);
+    }
+    .ecu-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ecu-name { font-size: 18px; font-weight: 800; }
+    .ecu-addr { font-size: 13px; color: var(--m-light-blue); font-weight: 700; }
+    .ecu-status { font-size: 15px; font-weight: 700; margin-top: 6px; }
+    .ecu-card.ok .ecu-status { color: #00d26a; }
+    .ecu-card.fault .ecu-status { color: #ff4d4d; }
+    .ecu-codes { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    .live-indicator {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       font-size: 16px;
       font-weight: 700;
+      color: var(--m-light-blue);
     }
     .live-dot {
       width: 10px;
@@ -77,41 +159,20 @@
       border-radius: 50%;
       background: #00d26a;
       box-shadow: 0 0 10px #00d26a;
-      flex-shrink: 0;
-    }
-    .dtc-badge {
-      padding: 6px 14px;
-      border-radius: 6px;
-      background: #16202e;
-      border: 1px solid #2b3a52;
-      color: #00d26a;
-      font-size: 15px;
-      font-weight: 800;
-    }
-    .dtc-badge.has-errors {
-      background: #2e1116;
-      border-color: var(--m-red);
-      color: #ff4d4d;
-    }
-    .btn-group {
-      display: flex;
-      gap: 14px;
     }
     .action-btn {
       background: linear-gradient(135deg, #0077b6, #00338d);
       border: 1px solid var(--m-light-blue);
       color: #fff;
       border-radius: 4px 12px 4px 12px;
-      padding: 13px 22px;
-      font-size: 17px;
+      padding: 13px 26px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: 0.8px;
       text-transform: uppercase;
       cursor: pointer;
     }
-    .action-btn.focused {
-      outline: 3px solid #fff;
-    }
+    .action-btn.focused { outline: 3px solid #fff; }
   </style>
 </head>
 <body>
@@ -123,60 +184,113 @@
         <span></span><span></span><span></span>
       </div>
       <div>
-        <div class="title">M Diesel Telemetry & DTC • B57D30</div>
-        <div class="status" id="statusText">DDE (0x12) • EGS (0x18) • Непрерывный мониторинг и диагностика</div>
+        <div class="title">M Diesel • B57D30</div>
+        <div class="status" id="statusText">DDE (0x12) • EGS (0x18) • Непрерывный мониторинг</div>
       </div>
     </div>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" id="tabTelemetry" data-page="pageTelemetry">1. Телеметрия</button>
+      <button class="tab-btn" id="tabDtc" data-page="pageDtc">2. Ошибки DTC</button>
+    </div>
+
     <div class="m-badge">G30 LCI • 530d</div>
   </div>
 
-  <div class="telemetry-grid">
-    <div class="gauge-card" id="cardOil">
-      <div class="gauge-label">Масло двигателя (B57)</div>
-      <div class="gauge-value" id="valOil">--<span>°C</span></div>
-      <div class="gauge-sub">Норма прогрева: 85–105 °C</div>
+  <!-- СТРАНИЦА 1: ТЕЛЕМЕТРИЯ -->
+  <div class="page active" id="pageTelemetry">
+    <div class="telemetry-grid">
+      <div class="gauge-card" id="cardOil">
+        <div class="gauge-label">Масло двигателя (B57)</div>
+        <div class="gauge-value" id="valOil">--<span>°C</span></div>
+        <div class="gauge-sub">Норма прогрева: 85–105 °C</div>
+      </div>
+
+      <div class="gauge-card" id="cardAtf">
+        <div class="gauge-label">Масло АКПП (ZF 8HP)</div>
+        <div class="gauge-value" id="valAtf">--<span>°C</span></div>
+        <div class="gauge-sub">Оптимум коробки: 60–95 °C</div>
+      </div>
+
+      <div class="gauge-card" id="cardEgt">
+        <div class="gauge-label">Температура ОГ (перед DPF)</div>
+        <div class="gauge-value" id="valEgt">--<span>°C</span></div>
+        <div class="gauge-sub" id="regenStatus">Регенерация: ожидание</div>
+      </div>
+
+      <div class="gauge-card" id="cardSoot">
+        <div class="gauge-label">Сажа в DPF</div>
+        <div class="gauge-value" id="valSoot">--<span>г</span></div>
+        <div class="dpf-bar-wrap"><div class="dpf-bar-fill" id="sootBar"></div></div>
+      </div>
+
+      <div class="gauge-card">
+        <div class="gauge-label">Наддув (Actual Boost)</div>
+        <div class="gauge-value" id="valBoost">--<span>бар</span></div>
+        <div class="gauge-sub">Давление во впуске</div>
+      </div>
+
+      <div class="gauge-card">
+        <div class="gauge-label">Охлаждающая жидкость</div>
+        <div class="gauge-value" id="valCoolant">--<span>°C</span></div>
+        <div class="gauge-sub" id="valVolt">Бортсеть: -- В</div>
+      </div>
     </div>
 
-    <div class="gauge-card" id="cardAtf">
-      <div class="gauge-label">Масло АКПП (ZF 8HP)</div>
-      <div class="gauge-value" id="valAtf">--<span>°C</span></div>
-      <div class="gauge-sub">Оптимум коробки: 60–95 °C</div>
-    </div>
-
-    <div class="gauge-card" id="cardEgt">
-      <div class="gauge-label">Температура ОГ (перед DPF)</div>
-      <div class="gauge-value" id="valEgt">--<span>°C</span></div>
-      <div class="gauge-sub" id="regenStatus">Регенерация: ожидание</div>
-    </div>
-
-    <div class="gauge-card" id="cardSoot">
-      <div class="gauge-label">Сажа в DPF</div>
-      <div class="gauge-value" id="valSoot">--<span>г</span></div>
-      <div class="dpf-bar-wrap"><div class="dpf-bar-fill" id="sootBar"></div></div>
-    </div>
-
-    <div class="gauge-card">
-      <div class="gauge-label">Наддув (Actual Boost)</div>
-      <div class="gauge-value" id="valBoost">--<span>бар</span></div>
-      <div class="gauge-sub">Давление во впуске</div>
-    </div>
-
-    <div class="gauge-card">
-      <div class="gauge-label">Охлаждающая жидкость</div>
-      <div class="gauge-value" id="valCoolant">--<span>°C</span></div>
-      <div class="gauge-sub" id="valVolt">Бортсеть: -- В</div>
+    <div class="controls">
+      <div class="live-indicator">
+        <span class="live-dot"></span>
+        <span>LIVE • 500 МС</span>
+      </div>
+      <button class="action-btn" id="btnToDtc">Перейти к ошибкам →</button>
+      <button class="stop-btn" id="btnRegen">Регенерация DPF</button>
     </div>
   </div>
 
-  <div class="controls">
-    <div class="dtc-status-box">
-      <span class="live-dot"></span>
-      <span class="dtc-badge" id="dtcBadge">Ошибки DTC: не проверено</span>
+  <!-- СТРАНИЦА 2: ДИАГНОСТИКА И УДАЛЕНИЕ ОШИБОК DTC -->
+  <div class="page" id="pageDtc">
+    <div class="ecu-grid">
+      <div class="ecu-card" id="ecu_DDE" data-ecu="DDE">
+        <div class="ecu-top"><span class="ecu-name">DDE (Мотор B57)</span><span class="ecu-addr">0x12</span></div>
+        <div class="ecu-status">Ожидание</div>
+        <div class="ecu-codes">Коды: —</div>
+      </div>
+      <div class="ecu-card" id="ecu_EGS" data-ecu="EGS">
+        <div class="ecu-top"><span class="ecu-name">EGS (АКПП ZF8HP)</span><span class="ecu-addr">0x18</span></div>
+        <div class="ecu-status">Ожидание</div>
+        <div class="ecu-codes">Коды: —</div>
+      </div>
+      <div class="ecu-card" id="ecu_DSC" data-ecu="DSC">
+        <div class="ecu-top"><span class="ecu-name">DSC (Тормоза)</span><span class="ecu-addr">0x29</span></div>
+        <div class="ecu-status">Ожидание</div>
+        <div class="ecu-codes">Коды: —</div>
+      </div>
+      <div class="ecu-card" id="ecu_BDC" data-ecu="BDC">
+        <div class="ecu-top"><span class="ecu-name">BDC_BODY3</span><span class="ecu-addr">0x40</span></div>
+        <div class="ecu-status">Ожидание</div>
+        <div class="ecu-codes">Коды: —</div>
+      </div>
+      <div class="ecu-card" id="ecu_KOMBI" data-ecu="KOMBI">
+        <div class="ecu-top"><span class="ecu-name">DKOMBI4</span><span class="ecu-addr">0x60</span></div>
+        <div class="ecu-status">Ожидание</div>
+        <div class="ecu-codes">Коды: —</div>
+      </div>
+      <div class="ecu-card" id="ecu_ATM2" data-ecu="ATM2">
+        <div class="ecu-top"><span class="ecu-name">ATM2 Телематика</span><span class="ecu-addr">0x61</span></div>
+        <div class="ecu-status">Ожидание</div>
+        <div class="ecu-codes">Коды: —</div>
+      </div>
+      <div class="ecu-card" id="ecu_MGU" data-ecu="MGU">
+        <div class="ecu-top"><span class="ecu-name">HU_MGU</span><span class="ecu-addr">0x63</span></div>
+        <div class="ecu-status">Ожидание</div>
+        <div class="ecu-codes">Коды: —</div>
+      </div>
     </div>
-    <div class="btn-group">
-      <button class="action-btn focused" id="btnScanDtc" tabindex="0">Читать ошибки</button>
-      <button class="action-btn" id="btnRegen" tabindex="0">Регенерация DPF</button>
-      <button class="stop-btn" id="btnClearDtc" tabindex="0">Удалить ошибки</button>
+
+    <div class="controls">
+      <button class="action-btn" id="btnScanDtc">Сканировать блоки</button>
+      <span style="font-size:14px;color:var(--text-muted);">Нажатие на блок сбрасывает ошибки только в нём</span>
+      <button class="stop-btn" id="btnClearDtc">Удалить все ошибки</button>
     </div>
   </div>
 
