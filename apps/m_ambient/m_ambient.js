@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 const mgu = require('./kit/mgu');
 const { Diag, replyTo } = require('./kit/diag');
 

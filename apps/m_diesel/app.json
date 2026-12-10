@@ -1,4 +1,4 @@
-﻿{
+{
   "id": "m_diesel",
   "title": "M Diesel Telemetry & DTC",
   "description": "Телеметрия B57 и ZF 8HP + вторая страница чтения и удаления ошибок DTC.",

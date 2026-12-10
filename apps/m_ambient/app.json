@@ -1,4 +1,4 @@
-﻿{
+{
   "id": "m_ambient",
   "title": "M Ambient Light • Studio",
   "description": "Управление контурной подсветкой салона BMW G30 LCI через BDC_BODY3 (0x40).",
