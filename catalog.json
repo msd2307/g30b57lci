@@ -1,0 +1,15 @@
+{
+  "name": "G30 LCI 530d Custom Apps",
+  "author": "g30b57lci",
+  "version": "1.0.0",
+  "apps": [
+    {
+      "id": "g30-strobe",
+      "name": "G30 Adaptive LED Strobe",
+      "version": "1.0.0",
+      "description": "Управление стробоскопами фар FLM2 (0x43 / 0x44) для BMW G30 LCI Adaptive LED",
+      "path": "apps/g30-strobe",
+      "category": "lighting"
+    }
+  ]
+}
