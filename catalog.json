@@ -1,15 +1,23 @@
 {
   "name": "G30 LCI 530d Custom Apps",
-  "author": "g30b57lci",
-  "version": "1.0.0",
+  "author": "msd2307",
+  "version": "1.1.0",
   "apps": [
     {
       "id": "g30-strobe",
-      "name": "G30 Adaptive LED Strobe",
+      "name": "M Light Control • Adaptive LED",
       "version": "1.0.0",
       "description": "Управление стробоскопами фар FLM2 (0x43 / 0x44) для BMW G30 LCI Adaptive LED",
       "path": "apps/g30-strobe",
       "category": "lighting"
+    },
+    {
+      "id": "g30-diesel",
+      "name": "M Diesel Telemetry • B57",
+      "version": "1.0.0",
+      "description": "Телеметрия B57 и ZF 8HP: масло, АКПП, DPF сажа, EGT и наддув в стиле BMW M",
+      "path": "apps/g30-diesel",
+      "category": "telemetry"
     }
   ]
 }
