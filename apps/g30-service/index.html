@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>M Service & DTC • G30 LCI</title>
+  <link rel="stylesheet" href="../../m-theme.css" />
+  <style>
+    .ecu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      flex: 1;
+      margin: 14px 0;
+    }
+    .ecu-card {
+      background: linear-gradient(160deg, #131823 0%, #0c1017 100%);
+      border: 1px solid var(--panel-border);
+      border-left: 5px solid #2b364c;
+      border-radius: 4px 14px 4px 14px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .ecu-card.ok {
+      border-left-color: #00d26a;
+    }
+    .ecu-card.fault {
+      border-left-color: var(--m-red);
+      background: linear-gradient(160deg, #291015 0%, #13090c 100%);
+    }
+    .ecu-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ecu-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .ecu-addr {
+      font-size: 14px;
+      color: var(--m-light-blue);
+      font-weight: 700;
+    }
+    .ecu-status {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .ecu-card.ok .ecu-status { color: #00d26a; }
+    .ecu-card.fault .ecu-status { color: #ff4d4d; }
+    .ecu-codes {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .scan-btn {
+      background: linear-gradient(135deg, #0077b6, #00338d);
+      border: 1px solid var(--m-light-blue);
+      color: #fff;
+      border-radius: 4px 12px 4px 12px;
+      padding: 14px 34px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .scan-btn.focused {
+      outline: 3px solid #fff;
+      box-shadow: 0 0 22px rgba(0, 154, 218, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="m-stripe-bar"></div>
+
+  <div class="header">
+    <div class="m-title-wrap">
+      <div class="m-slashes">
+        <span></span><span></span><span></span>
+      </div>
+      <div>
+        <div class="title">M Service & DTC Diagnostics</div>
+        <div class="status" id="statusText">Готов к опросу блоков G30 LCI</div>
+      </div>
+    </div>
+    <div class="m-badge">G30 LCI • 530d</div>
+  </div>
+
+  <div class="ecu-grid" id="ecuGrid">
+    <div class="ecu-card" id="ecu_0012">
+      <div class="ecu-top"><span class="ecu-name">DDE (Мотор B57)</span><span class="ecu-addr">0x12</span></div>
+      <div class="ecu-status">Ожидание сканирования</div>
+      <div class="ecu-codes">Коды: —</div>
+    </div>
+    <div class="ecu-card" id="ecu_0018">
+      <div class="ecu-top"><span class="ecu-name">EGS (АКПП ZF 8HP)</span><span class="ecu-addr">0x18</span></div>
+      <div class="ecu-status">Ожидание сканирования</div>
+      <div class="ecu-codes">Коды: —</div>
+    </div>
+    <div class="ecu-card" id="ecu_0040">
+      <div class="ecu-top"><span class="ecu-name">BDC_BODY3</span><span class="ecu-addr">0x40</span></div>
+      <div class="ecu-status">Ожидание сканирования</div>
+      <div class="ecu-codes">Коды: —</div>
+    </div>
+    <div class="ecu-card" id="ecu_0043">
+      <div class="ecu-top"><span class="ecu-name">FLM2 Левая фара</span><span class="ecu-addr">0x43</span></div>
+      <div class="ecu-status">Ожидание сканирования</div>
+      <div class="ecu-codes">Коды: —</div>
+    </div>
+    <div class="ecu-card" id="ecu_0044">
+      <div class="ecu-top"><span class="ecu-name">FLM2 Правая фара</span><span class="ecu-addr">0x44</span></div>
+      <div class="ecu-status">Ожидание сканирования</div>
+      <div class="ecu-codes">Коды: —</div>
+    </div>
+    <div class="ecu-card" id="ecu_0061">
+      <div class="ecu-top"><span class="ecu-name">ATM2 Телематика</span><span class="ecu-addr">0x61</span></div>
+      <div class="ecu-status">Ожидание сканирования</div>
+      <div class="ecu-codes">Коды: —</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="scan-btn focused" id="btnScan" tabindex="0">Сканировать блоки</button>
+    <button class="stop-btn" id="btnClear" tabindex="0">Сбросить все ошибки</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

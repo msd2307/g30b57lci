@@ -12,19 +12,26 @@
 * {
   box-sizing: border-box;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-body {
+html, body {
+  width: 100%;
+  height: 100%;
   margin: 0;
-  padding: 20px 28px;
+  padding: 0;
+  overflow: hidden;
   background: radial-gradient(circle at top right, #121927 0%, var(--bg-dark) 65%);
   color: var(--text-main);
   font-family: "BMWTypeNext", "Segoe UI", Roboto, -apple-system, sans-serif;
+}
+
+/* Калибровка под физический экран HU_MGU 12.3" (1920x720) */
+body {
+  padding: 18px 32px 20px;
   display: flex;
   flex-direction: column;
-  height: 100vh;
   justify-content: space-between;
-  overflow: hidden;
 }
 
 /* Фирменная полоса BMW M сверху экрана */
@@ -33,7 +40,7 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  height: 4px;
+  height: 5px;
   background: linear-gradient(
     90deg,
     var(--m-light-blue) 0%,
@@ -51,135 +58,143 @@ body {
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid var(--panel-border);
-  padding-bottom: 12px;
-  margin-top: 4px;
+  padding-bottom: 10px;
+  height: 68px;
+  flex-shrink: 0;
 }
 
 .m-title-wrap {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
-/* Наклонные M-полоски перед заголовком */
 .m-slashes {
   display: flex;
-  gap: 4px;
+  gap: 5px;
   transform: skewX(-22deg);
 }
 .m-slashes span {
   display: block;
-  width: 8px;
-  height: 26px;
+  width: 10px;
+  height: 30px;
 }
 .m-slashes span:nth-child(1) { background: var(--m-light-blue); }
 .m-slashes span:nth-child(2) { background: var(--m-dark-blue); }
 .m-slashes span:nth-child(3) { background: var(--m-red); }
 
 .title {
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
   font-style: italic;
+  line-height: 1.1;
 }
 
 .status {
-  font-size: 14px;
+  font-size: 16px;
   color: var(--text-muted);
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 .m-badge {
   background: linear-gradient(135deg, #171e2c, #0d1118);
   border: 1px solid var(--panel-border);
-  border-left: 4px solid var(--m-red);
-  padding: 8px 16px;
-  font-size: 15px;
+  border-left: 5px solid var(--m-red);
+  padding: 10px 20px;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: 1.2px;
+  letter-spacing: 1.4px;
   text-transform: uppercase;
   transform: skewX(-12deg);
 }
 
-.grid {
+/* Основная сетка карточек под высоту 720px */
+.grid, .telemetry-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin: 16px 0;
+  gap: 18px;
+  flex: 1;
+  margin: 14px 0;
+  align-content: stretch;
 }
 
-.card {
+.card, .gauge-card {
   position: relative;
   background: linear-gradient(160deg, #131823 0%, #0c1017 100%);
   border: 1px solid var(--panel-border);
-  border-left: 4px solid #2b364c;
-  border-radius: 4px 12px 4px 12px;
-  padding: 20px 18px;
+  border-left: 5px solid #2b364c;
+  border-radius: 4px 14px 4px 14px;
+  padding: 20px 24px;
   text-align: left;
   cursor: pointer;
   transition: all 0.14s ease-out;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-/* Подсветка курсора шайбы iDrive в стиле M */
 .card.focused,
 .card:hover {
   border-color: var(--m-light-blue);
   border-left-color: var(--m-light-blue);
   background: linear-gradient(160deg, #182336 0%, #0f1624 100%);
-  box-shadow: 0 0 18px rgba(0, 154, 218, 0.25);
-  transform: translateY(-1px);
+  box-shadow: 0 0 20px rgba(0, 154, 218, 0.28);
 }
 
-/* Активный режим (горит красным M-акцентом) */
 .card.active {
   border-color: var(--m-red);
   border-left-color: var(--m-red);
   background: linear-gradient(160deg, #2a1015 0%, #14090c 100%);
-  box-shadow: 0 0 22px rgba(230, 0, 0, 0.35);
+  box-shadow: 0 0 24px rgba(230, 0, 0, 0.38);
 }
 
 .card.active::after {
   content: "ACTIVE";
   position: absolute;
-  top: 10px;
-  right: 12px;
-  font-size: 11px;
+  top: 12px;
+  right: 14px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 1px;
   color: #fff;
   background: var(--m-red);
-  padding: 2px 8px;
+  padding: 3px 10px;
   border-radius: 3px;
 }
 
 .card h3 {
   margin: 0 0 6px;
-  font-size: 19px;
+  font-size: 23px;
   font-weight: 700;
   letter-spacing: 0.4px;
 }
 
 .card p {
   margin: 0;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--text-muted);
 }
 
+/* Нижняя панель управления (крупная под тач и шайбу) */
 .controls {
   display: flex;
   align-items: center;
-  gap: 22px;
+  justify-content: space-between;
+  gap: 24px;
   background: var(--panel-bg);
   border: 1px solid var(--panel-border);
   border-radius: 6px 14px 6px 14px;
-  padding: 14px 22px;
+  padding: 12px 24px;
+  height: 78px;
+  flex-shrink: 0;
 }
 
 .controls label {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 600;
-  min-width: 205px;
+  min-width: 230px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -192,18 +207,17 @@ body {
 input[type="range"] {
   flex: 1;
   accent-color: var(--m-red);
-  height: 8px;
+  height: 12px;
   cursor: pointer;
 }
 
-/* Кнопка СТОП в стиле красной кнопки M1/M2 */
 .stop-btn {
   background: linear-gradient(180deg, #f01414 0%, #b30000 100%);
   color: #fff;
   border: 1px solid #ff4d4d;
   border-radius: 4px 12px 4px 12px;
-  padding: 16px 38px;
-  font-size: 20px;
+  padding: 14px 42px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -212,6 +226,23 @@ input[type="range"] {
 }
 
 .stop-btn.focused {
-  outline: 2px solid #fff;
-  box-shadow: 0 0 24px rgba(255, 255, 255, 0.5);
+  outline: 3px solid #fff;
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.55);
+}
+
+/* Адаптация под Split Screen (разделённый экран iDrive 7) */
+@media (max-width: 1280px) {
+  body {
+    padding: 14px 20px;
+  }
+  .title {
+    font-size: 24px;
+  }
+  .grid, .telemetry-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .card h3 {
+    font-size: 19px;
+  }
 }

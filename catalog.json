@@ -1,7 +1,7 @@
 {
   "name": "G30 LCI 530d Custom Apps",
   "author": "msd2307",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "apps": [
     {
       "id": "g30-strobe",
@@ -18,6 +18,14 @@
       "description": "Телеметрия B57 и ZF 8HP: масло, АКПП, DPF сажа, EGT и наддув в стиле BMW M",
       "path": "apps/g30-diesel",
       "category": "telemetry"
+    },
+    {
+      "id": "g30-service",
+      "name": "M Service & DTC • G30 LCI",
+      "version": "1.0.0",
+      "description": "Сканирование и сброс ошибок по блокам DDE, EGS, BDC, FLM2 и ATM2 с экрана iDrive",
+      "path": "apps/g30-service",
+      "category": "diagnostics"
     }
   ]
 }
