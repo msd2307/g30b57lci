@@ -1,6 +1,16 @@
 const BRIDGE_URL = "http://127.0.0.1:8766";
+const btnScanDtc = document.getElementById("btnScanDtc");
 const btnRegen = document.getElementById("btnRegen");
+const btnClearDtc = document.getElementById("btnClearDtc");
+const dtcBadge = document.getElementById("dtcBadge");
 const statusText = document.getElementById("statusText");
+
+const focusables = [btnScanDtc, btnRegen, btnClearDtc];
+let focusIndex = 0;
+
+function updateFocus() {
+  focusables.forEach((el, idx) => el.classList.toggle("focused", idx === focusIndex));
+}
 
 function renderData(d) {
   document.getElementById("valOil").innerHTML = `${d.oil_temp}<span>°C</span>`;
@@ -24,32 +34,68 @@ function renderData(d) {
   document.getElementById("cardSoot").classList.toggle("warn", d.soot_mass > 35);
 }
 
+function updateDtcBadge(codes) {
+  if (!codes || codes.length === 0) {
+    dtcBadge.classList.remove("has-errors");
+    dtcBadge.textContent = "Ошибки DTC: чисто (0)";
+  } else {
+    dtcBadge.classList.add("has-errors");
+    dtcBadge.textContent = `Ошибки (${codes.length}): ${codes.slice(0, 4).join(", ")}`;
+  }
+}
+
 async function fetchTelemetry() {
   try {
     const res = await fetch(`${BRIDGE_URL}/telemetry`);
     const data = await res.json();
     renderData(data);
-    statusText.textContent = "DDE (0x12) • EGS (0x18) • Данные актуальны";
   } catch (e) {
-    statusText.textContent = "Нет ответа от telemetry_bridge.py (проверь связь с DoIP)";
+    statusText.textContent = "Ожидание подключения к DoIP-мосту (telemetry_bridge.py)";
   }
 }
 
-btnRegen.addEventListener("click", async () => {
+async function callPost(endpoint, waitLabel) {
+  statusText.textContent = waitLabel;
   try {
-    const res = await fetch(`${BRIDGE_URL}/regen`, { method: "POST" });
+    const res = await fetch(`${BRIDGE_URL}/${endpoint}`, { method: "POST" });
     const data = await res.json();
+    if (data.codes !== undefined) updateDtcBadge(data.codes);
     statusText.textContent = data.status;
   } catch (e) {
-    statusText.textContent = "Ошибка отправки запроса регенерации DPF";
+    statusText.textContent = "Нет связи с DoIP-мостом";
   }
+}
+
+btnScanDtc.addEventListener("click", () => {
+  focusIndex = 0;
+  updateFocus();
+  callPost("scan_dtc", "Чтение ошибок по блокам DDE, EGS, BDC, DSC, DKOMBI...");
+});
+
+btnRegen.addEventListener("click", () => {
+  focusIndex = 1;
+  updateFocus();
+  callPost("regen", "Отправка запроса принудительной регенерации DPF...");
+});
+
+btnClearDtc.addEventListener("click", () => {
+  focusIndex = 2;
+  updateFocus();
+  callPost("clear_dtc", "Удаление всех ошибок DTC (UDS 0x10 0x03 -> 0x14 FF FF FF)...");
 });
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    btnRegen.click();
+  if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+    focusIndex = (focusIndex + 1) % focusables.length;
+    updateFocus();
+  } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+    focusIndex = (focusIndex - 1 + focusables.length) % focusables.length;
+    updateFocus();
+  } else if (e.key === "Enter") {
+    focusables[focusIndex].click();
   }
 });
 
 setInterval(fetchTelemetry, 500);
 fetchTelemetry();
+callPost("scan_dtc", "Первичная проверка ошибок при запуске...");

@@ -2,21 +2,22 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <title>M Diesel Telemetry • B57</title>
+  <title>M Diesel Telemetry & DTC • B57</title>
   <link rel="stylesheet" href="../../m-theme.css" />
   <style>
     .telemetry-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 16px;
-      margin: 14px 0;
+      flex: 1;
+      margin: 12px 0;
     }
     .gauge-card {
       background: linear-gradient(160deg, #131823 0%, #0c1017 100%);
       border: 1px solid var(--panel-border);
-      border-left: 4px solid var(--m-light-blue);
-      border-radius: 4px 12px 4px 12px;
-      padding: 18px 20px;
+      border-left: 5px solid var(--m-light-blue);
+      border-radius: 4px 14px 4px 14px;
+      padding: 16px 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -26,27 +27,27 @@
       background: linear-gradient(160deg, #261014 0%, #12090b 100%);
     }
     .gauge-label {
-      font-size: 13px;
+      font-size: 14px;
       text-transform: uppercase;
       letter-spacing: 1px;
       color: var(--text-muted);
       font-weight: 700;
     }
     .gauge-value {
-      font-size: 38px;
+      font-size: 40px;
       font-weight: 800;
       font-style: italic;
-      margin: 8px 0 4px;
+      margin: 4px 0;
       color: #fff;
     }
     .gauge-value span {
-      font-size: 18px;
+      font-size: 19px;
       color: var(--m-light-blue);
       font-weight: 700;
       margin-left: 4px;
     }
     .gauge-sub {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--text-muted);
     }
     .dpf-bar-wrap {
@@ -55,7 +56,7 @@
       background: #1b2230;
       border-radius: 4px;
       overflow: hidden;
-      margin-top: 8px;
+      margin-top: 6px;
     }
     .dpf-bar-fill {
       height: 100%;
@@ -63,15 +64,12 @@
       background: linear-gradient(90deg, var(--m-light-blue), var(--m-red));
       transition: width 0.3s ease;
     }
-    .live-indicator {
+    .dtc-status-box {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 15px;
+      gap: 12px;
+      font-size: 16px;
       font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--m-light-blue);
     }
     .live-dot {
       width: 10px;
@@ -79,6 +77,40 @@
       border-radius: 50%;
       background: #00d26a;
       box-shadow: 0 0 10px #00d26a;
+      flex-shrink: 0;
+    }
+    .dtc-badge {
+      padding: 6px 14px;
+      border-radius: 6px;
+      background: #16202e;
+      border: 1px solid #2b3a52;
+      color: #00d26a;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .dtc-badge.has-errors {
+      background: #2e1116;
+      border-color: var(--m-red);
+      color: #ff4d4d;
+    }
+    .btn-group {
+      display: flex;
+      gap: 14px;
+    }
+    .action-btn {
+      background: linear-gradient(135deg, #0077b6, #00338d);
+      border: 1px solid var(--m-light-blue);
+      color: #fff;
+      border-radius: 4px 12px 4px 12px;
+      padding: 13px 22px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .action-btn.focused {
+      outline: 3px solid #fff;
     }
   </style>
 </head>
@@ -91,8 +123,8 @@
         <span></span><span></span><span></span>
       </div>
       <div>
-        <div class="title">M Diesel Telemetry • B57D30</div>
-        <div class="status" id="statusText">DDE (0x12) • EGS ZF8HP (0x18) • Непрерывный опрос</div>
+        <div class="title">M Diesel Telemetry & DTC • B57D30</div>
+        <div class="status" id="statusText">DDE (0x12) • EGS (0x18) • Непрерывный мониторинг и диагностика</div>
       </div>
     </div>
     <div class="m-badge">G30 LCI • 530d</div>
@@ -126,7 +158,7 @@
     <div class="gauge-card">
       <div class="gauge-label">Наддув (Actual Boost)</div>
       <div class="gauge-value" id="valBoost">--<span>бар</span></div>
-      <div class="gauge-sub">Абсолютное / избыточное давление</div>
+      <div class="gauge-sub">Давление во впуске</div>
     </div>
 
     <div class="gauge-card">
@@ -137,11 +169,15 @@
   </div>
 
   <div class="controls">
-    <div class="live-indicator">
+    <div class="dtc-status-box">
       <span class="live-dot"></span>
-      <span>LIVE • 500 мс</span>
+      <span class="dtc-badge" id="dtcBadge">Ошибки DTC: не проверено</span>
     </div>
-    <button class="stop-btn focused" id="btnRegen" tabindex="0">Запрос регенерации DPF</button>
+    <div class="btn-group">
+      <button class="action-btn focused" id="btnScanDtc" tabindex="0">Читать ошибки</button>
+      <button class="action-btn" id="btnRegen" tabindex="0">Регенерация DPF</button>
+      <button class="stop-btn" id="btnClearDtc" tabindex="0">Удалить ошибки</button>
+    </div>
   </div>
 
   <script src="app.js"></script>
